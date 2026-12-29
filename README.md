@@ -14,8 +14,46 @@ Built with a partner as the final project of the Technion's Electrical Engineeri
 - Three destructible shields
 - 4 lives, shown as hearts
 - Score depends on how high the aliens are when hit, and is doubled on level 2
+- Music and sound effects
 - Gifts: extra life, strong shot, shield repair, alien freeze
 - Opening, level transition, win and game over screens
+
+## How it works
+
+```mermaid
+flowchart LR
+    KBD[PS/2 keyboard] --> MOVE[Movement units<br/>player, aliens, shots, gifts]
+    MOVE --> DRAW[Drawing units<br/>one per object]
+    DRAW --> COL[Collision detection<br/>game_controller]
+    COL --> STATE[Game state<br/>lives, shields, aliens, score, gifts]
+    STATE --> DRAW
+    STATE --> MOVE
+    DRAW --> MUX[Priority MUX]
+    MUX --> VGA[VGA controller] --> SCR[Screen]
+    COL --> SND[Sound selector<br/>key_sound] --> AUD[Audio]
+    FSM[Game FSM<br/>game_screen] --> MOVE
+    FSM --> MUX
+```
+
+Each object on screen has its own unit that tracks its position and says, pixel by pixel, whether it wants to draw.
+A collision is two units asking to draw the same pixel. The priority MUX picks which colour reaches the screen.
+
+### Game states
+
+```mermaid
+stateDiagram-v2
+    [*] --> Opening
+    Opening --> Level1 : Enter
+    Level1 --> StageClear : all aliens destroyed
+    StageClear --> Level2 : Enter
+    Level2 --> Win : all aliens destroyed
+    Level1 --> GameOver : lose
+    Level2 --> GameOver : lose
+    Win --> Opening : Reset
+    GameOver --> Opening : Reset
+```
+
+You lose when no lives are left, or when the aliens reach the player, the shields or the bottom of the screen.
 
 ## Controls (PS/2 keyboard, numeric keypad)
 
